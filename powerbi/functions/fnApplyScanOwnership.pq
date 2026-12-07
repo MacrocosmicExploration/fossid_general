@@ -3,7 +3,7 @@ let
     // Mapping must come from the validated ScanOwnership query.
     Base = Table.RemoveColumns(
         ScanRows,
-        {"ApprovedBU", "OwnershipStatus"},
+        {"ApprovedBU", "OwnershipStatus", "BUDisplayName"},
         MissingField.Ignore
     ),
     ValidKeys = List.AllTrue(
@@ -43,9 +43,17 @@ let
     Typed = Table.TransformColumnTypes(
         CheckedCount, {{"ApprovedBU", type nullable text}}
     ),
-    Result = Table.AddColumn(
+    WithStatus = Table.AddColumn(
         Typed, "OwnershipStatus",
         each if [ApprovedBU] = null then "Unassigned" else "Approved",
+        type text
+    ),
+    Result = Table.AddColumn(
+        WithStatus,
+        "BUDisplayName",
+        each if [ApprovedBU] = null then "Unassigned"
+             else if [ApprovedBU] = "ADS" then "TEA ADS"
+             else [ApprovedBU],
         type text
     )
 in
