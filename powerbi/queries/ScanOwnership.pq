@@ -3,7 +3,8 @@ let
     Result = fnBuildScanOwnership(
         ScansBase,
         ScanHistoryBase,
-        BusinessUnits[BU]
+        BusinessUnits[BU],
+        Projects
     )
 in
     Result
