@@ -109,8 +109,11 @@ labels across snapshots; use its stable key when comparing across a rename.
 The date slicer changes the selected history interval. It does not turn the latest
 current-state pages into historical views.
 
-With one observed date, net change remains blank. Missing endpoint records remain
-missing, not zero. Do not label a disappearing scan's backlog as resolved.
+For the F07 update, apply [05 — Available history comparisons](05_HISTORY_AVAILABLE_OBSERVATIONS.md).
+The endpoint cards then compare the first/last available observations for the current
+selection inside the date window, and show the actual dates. A recorded zero is valid;
+a missing row is not zero. With one observation there is no net-change comparison.
+Project rows show their own comparison dates. Do not label a disappearing scan's backlog as resolved.
 
 Employee filters use current/latest-known creator attributes; they are not an
 as-of employee assignment history.

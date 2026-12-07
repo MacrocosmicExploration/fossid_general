@@ -1,0 +1,178 @@
+// Install one measure at a time, in this order. See docs/05_HISTORY_AVAILABLE_OBSERVATIONS.md.
+
+// 1. New: History Comparison Start Date
+History Comparison Start Date =
+VAR AvailableRuns =
+    FILTER(
+        ALLSELECTED(HistoryRuns),
+        NOT ISBLANK(HistoryRuns[snapshot_date])
+            && CALCULATE(COUNTROWS(ScanHistory)) > 0
+    )
+RETURN
+    MINX(AvailableRuns, HistoryRuns[snapshot_date])
+
+// 2. New: History Comparison End Date
+History Comparison End Date =
+VAR AvailableRuns =
+    FILTER(
+        ALLSELECTED(HistoryRuns),
+        NOT ISBLANK(HistoryRuns[snapshot_date])
+            && CALCULATE(COUNTROWS(ScanHistory)) > 0
+    )
+RETURN
+    MAXX(AvailableRuns, HistoryRuns[snapshot_date])
+
+// 3. Replace: History Pending - Start
+History Pending - Start =
+VAR ComparisonDate = [History Comparison Start Date]
+RETURN
+    IF(
+        NOT ISBLANK(ComparisonDate),
+        CALCULATE(
+            [History Pending Files],
+            REMOVEFILTERS(HistoryRuns),
+            HistoryRuns[snapshot_date] = ComparisonDate
+        )
+    )
+
+// 4. Replace: History Pending - End
+History Pending - End =
+VAR ComparisonDate = [History Comparison End Date]
+RETURN
+    IF(
+        NOT ISBLANK(ComparisonDate),
+        CALCULATE(
+            [History Pending Files],
+            REMOVEFILTERS(HistoryRuns),
+            HistoryRuns[snapshot_date] = ComparisonDate
+        )
+    )
+
+// 5. Replace: History Scans - Start
+History Scans - Start =
+VAR ComparisonDate = [History Comparison Start Date]
+RETURN
+    IF(
+        NOT ISBLANK(ComparisonDate),
+        CALCULATE(
+            [History Scan Records],
+            REMOVEFILTERS(HistoryRuns),
+            HistoryRuns[snapshot_date] = ComparisonDate
+        )
+    )
+
+// 6. Replace: History Scans - End
+History Scans - End =
+VAR ComparisonDate = [History Comparison End Date]
+RETURN
+    IF(
+        NOT ISBLANK(ComparisonDate),
+        CALCULATE(
+            [History Scan Records],
+            REMOVEFILTERS(HistoryRuns),
+            HistoryRuns[snapshot_date] = ComparisonDate
+        )
+    )
+
+// 7. Replace: History Resolution - End %
+History Resolution - End % =
+VAR ComparisonDate = [History Comparison End Date]
+RETURN
+    IF(
+        NOT ISBLANK(ComparisonDate),
+        CALCULATE(
+            [History Resolution %],
+            REMOVEFILTERS(HistoryRuns),
+            HistoryRuns[snapshot_date] = ComparisonDate
+        )
+    )
+
+// 8. Replace: History Net Backlog Change
+History Net Backlog Change =
+VAR ComparisonStart = [History Comparison Start Date]
+VAR ComparisonEnd = [History Comparison End Date]
+VAR StartValue = [History Pending - Start]
+VAR EndValue = [History Pending - End]
+RETURN
+    IF(
+        NOT ISBLANK(ComparisonStart)
+            && NOT ISBLANK(ComparisonEnd)
+            && ComparisonStart < ComparisonEnd
+            && NOT ISBLANK(StartValue)
+            && NOT ISBLANK(EndValue),
+        EndValue - StartValue
+    )
+
+// 9. Replace: History Net Backlog Change Display
+History Net Backlog Change Display =
+VAR ComparisonStart = [History Comparison Start Date]
+VAR ComparisonEnd = [History Comparison End Date]
+VAR NetChange = [History Net Backlog Change]
+RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK(ComparisonStart) || ISBLANK(ComparisonEnd),
+            "No observations for selection",
+        ComparisonStart = ComparisonEnd,
+            "One observation - change unavailable",
+        ISBLANK(NetChange),
+            "Pending-file data unavailable",
+        NetChange > 0,
+            "Backlog increased by " & FORMAT(NetChange, "#,##0") & " files",
+        NetChange < 0,
+            "Backlog decreased by " & FORMAT(ABS(NetChange), "#,##0") & " files",
+        "No net change"
+    )
+
+// 10. Replace: History Selected Period
+History Selected Period =
+VAR AvailableRuns =
+    FILTER(
+        ALLSELECTED(HistoryRuns),
+        NOT ISBLANK(HistoryRuns[snapshot_date])
+            && CALCULATE(COUNTROWS(ScanHistory)) > 0
+    )
+VAR ObservationCount = COUNTROWS(AvailableRuns)
+VAR ComparisonStart = MINX(AvailableRuns, HistoryRuns[snapshot_date])
+VAR ComparisonEnd = MAXX(AvailableRuns, HistoryRuns[snapshot_date])
+VAR WindowStart = MINX(ALLSELECTED(HistoryRuns), HistoryRuns[snapshot_date])
+VAR WindowEnd = MAXX(ALLSELECTED(HistoryRuns), HistoryRuns[snapshot_date])
+VAR CoverageNote =
+    SWITCH(
+        TRUE(),
+        ComparisonStart > WindowStart && ComparisonEnd < WindowEnd,
+            " | History starts later and ends earlier than selected window",
+        ComparisonStart > WindowStart,
+            " | History starts later than selected window",
+        ComparisonEnd < WindowEnd,
+            " | History ends earlier than selected window",
+        ""
+    )
+RETURN
+    IF(
+        ObservationCount > 0,
+        "Observed: " & FORMAT(ComparisonStart, "dd MMM yyyy")
+            & " to " & FORMAT(ComparisonEnd, "dd MMM yyyy")
+            & " | " & FORMAT(ObservationCount, "0")
+            & IF(ObservationCount = 1, " observed day (UTC)", " observed days (UTC)")
+            & CoverageNote,
+        "No observations for selection"
+    )
+
+// 11. Replace: History Endpoint Coverage
+History Endpoint Coverage =
+VAR ComparisonStart = [History Comparison Start Date]
+VAR ComparisonEnd = [History Comparison End Date]
+VAR WindowStart = MINX(ALLSELECTED(HistoryRuns), HistoryRuns[snapshot_date])
+VAR WindowEnd = MAXX(ALLSELECTED(HistoryRuns), HistoryRuns[snapshot_date])
+RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK(ComparisonStart) || ISBLANK(ComparisonEnd), BLANK(),
+        ComparisonStart = ComparisonEnd, "One observation",
+        ComparisonStart > WindowStart && ComparisonEnd < WindowEnd,
+            "Starts later; ends earlier",
+        ComparisonStart > WindowStart, "Starts later",
+        ComparisonEnd < WindowEnd, "Ends earlier",
+        "Reaches selected boundaries"
+    )

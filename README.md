@@ -22,6 +22,11 @@ modify the FossID API pipeline.
 | [Employee query](powerbi/reference/DimEmployee.pq) | Original working query preserved from this repository's previous README |
 | [Tests](powerbi/tests) | Synthetic ownership checks and a separate RLS test model |
 
+## Feedback follow-up guides
+
+- [04 — BU aliases and project fallback](docs/04_BU_ALIASES_AND_PROJECT_FALLBACK.md)
+- [05 — F07 available history comparisons](docs/05_HISTORY_AVAILABLE_OBSERVATIONS.md)
+
 ## Before copying code
 
 - Power Query M: Transform data > New Source > Blank Query > Advanced Editor.
