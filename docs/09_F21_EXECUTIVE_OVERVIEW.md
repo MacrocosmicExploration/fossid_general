@@ -139,6 +139,8 @@ With separate measures as chart series, clicking a colored segment must not be p
 
 Do not activate Scans -> ScanHistory or introduce bidirectional filtering for this step.
 
+If Executive Overview includes a scan-completion date control, follow [A04 — Scan completion date filtering](10_A04_SCAN_COMPLETION_DATE_FILTER.md). A filter on ScanSnapshot's completion timestamp cannot flow backward through Scans to the vulnerability tables. Replace its field with the shared **Scans[Scan Completion Date]** helper and validate the date interaction separately from F01 vulnerability aging.
+
 ## 8. Add four compact navigation buttons
 
 These give the summary a clear route to operational work without adding another dense detail table.
