@@ -49,6 +49,8 @@ timestamp independent of these selections.
 If project names are reused, include project_code or project_key in the selector
 rather than assuming a display name identifies one project.
 
+For the Executive Overview's scan-completion date slicer, apply [A04 — Scan completion date filtering](10_A04_SCAN_COMPLETION_DATE_FILTER.md). Use **Scans[Scan Completion Date]**, not the timestamp directly from ScanSnapshot, so identification and vulnerability visuals receive the same scan selection. This filters current results by scan completion date; historical observation dates remain on Page 4.
+
 ## 3. Page 2 — Identification Worklist
 
 | Filter title | Field | Style |
