@@ -107,3 +107,28 @@ Do not use `users.updated`, password-update dates, or session expiry as substitu
 ## Next step
 
 Review the event-type query output, identify any confirmed successful-login actions, and add a precisely filtered per-user query here. No successful-login action string has been confirmed yet.
+
+## Recover from an unfinished query
+
+At a `'>` prompt, the client is waiting for a closing single quote. Enter the following exactly and press Enter to close the quote and clear the input without executing it:
+
+```text
+'\c
+```
+
+At a normal continuation prompt (`->`), use `\c` alone. Once the normal MariaDB prompt returns, paste the corrected query below. Single quotes delimit string values, not table or column names. This version uses qualified identifiers and needs no quotes:
+
+```sql
+SELECT
+    l.action,
+    COUNT(*) AS event_count,
+    MIN(l.date) AS earliest_recorded,
+    MAX(l.date) AS latest_recorded
+FROM log AS l
+GROUP BY l.action
+ORDER BY latest_recorded DESC;
+```
+
+To leave the client after clearing the input, enter `exit;`. Reconnect from the Linux shell using the command in section 1. You do not need to disconnect just to restart a query.
+
+Reference: [MariaDB client commands](https://mariadb.com/docs/server/clients-and-utilities/mariadb-client/mariadb-command-line-client).
